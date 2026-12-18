@@ -1,0 +1,87 @@
+# Obscuras Security Audit configuration.
+# Do not store passwords, tokens, private keys, hashes, or other secrets here.
+
+audit:
+  # Host-local time unless an explicit UTC offset is given (e.g. "2026-12-04T00:00:00+00:00").
+  investigation_since: "2026-12-04 00:00:00"
+  investigation_until: "2026-12-18 00:00:00"
+  command_timeout_seconds: 15
+  max_command_output_bytes: 200000
+  max_log_lines: 5000
+
+paths:
+  evidence_dir: "./evidence"
+  reports_dir: "./reports"  # reserved for future HTML/PDF reports
+  secure_log_glob: "/var/log/secure*"
+
+known_administrators:
+  - root
+  - hlp_dmn
+
+administrative_groups:
+  - wheel
+  - sudo
+
+# SHA256 fingerprints as printed by "ssh-keygen -lf", e.g. "SHA256:abc...".
+# Empty list = fingerprints are collected but not compared.
+authorized_ssh_fingerprints: []
+
+# Paths excluded from future opt-in filesystem scanning.
+excluded_paths:
+  - /proc
+  - /sys
+  - /dev
+  - /run
+  - /var/lib/mysql
+  - /var/qmail
+  - /var/mail
+  - /var/spool
+
+login:
+  # Failed attempts from one source after which a successful login from it is flagged.
+  failed_attempts_threshold: 5
+  # Bounds for streaming /var/log/secure*; exceeding any limit is reported as incomplete coverage.
+  max_files: 50
+  max_read_bytes: 1073741824   # total (decompressed) bytes read across all secure logs
+  max_line_bytes: 8192         # longer lines are skipped and counted
+  max_tracked_entries: 10000   # distinct users/sources kept in login statistics
+
+ssh:
+  max_key_file_bytes: 262144
+
+persistence:
+  max_files: 2000
+  max_file_bytes: 65536
+
+network:
+  # Typical Plesk Obsidian public ports. Adjust to the host's actual services.
+  expected_listening_ports:
+    - 21     # FTP
+    - 22     # SSH
+    - 25     # SMTP
+    - 53     # DNS
+    - 80     # HTTP
+    - 106    # Plesk poppassd
+    - 110    # POP3
+    - 143    # IMAP
+    - 443    # HTTPS
+    - 465    # SMTPS
+    - 587    # Submission
+    - 993    # IMAPS
+    - 995    # POP3S
+    - 4190   # Sieve
+    - 8443   # Plesk panel
+    - 8447   # Plesk updater
+    - 8880   # Plesk panel (HTTP)
+
+processes:
+  max_processes: 10000
+
+modules:
+  system: true
+  ssh: true
+  users: true
+  login: true
+  persistence: true
+  network: true
+  processes: true
